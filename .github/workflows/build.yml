@@ -41,6 +41,17 @@ jobs:
           unzip -tq AntiCheat-4.0.0-Sources.zip
           unzip -q AntiCheat-4.0.0-Sources.zip
 
+      - name: Diagnose packaging inputs
+        working-directory: AntiCheat-4.0.0
+        shell: bash
+        run: |
+          echo '--- pom.xml ---'
+          sed -n '1,260p' pom.xml
+          echo '--- Gson source references ---'
+          grep -R -n -E 'libs\\.gson|com\\.google\\.gson|GsonBuilder|new Gson' src || true
+          echo '--- source tree ---'
+          find src -maxdepth 5 -type f | sort | head -120
+
       - name: Build and verify
         working-directory: AntiCheat-4.0.0
         run: mvn --batch-mode --no-transfer-progress clean verify
