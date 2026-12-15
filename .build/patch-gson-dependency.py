@@ -36,8 +36,8 @@ def upsert_dependency(group: str, artifact: str, version: str) -> None:
         "        </dependency>"
     )
     pattern = re.compile(
-        r"<dependency>\\s*"
-        + rf"<groupId>{re.escape(group)}</groupId>\\s*"
+        r"<dependency>\s*"
+        + rf"<groupId>{re.escape(group)}</groupId>\s*"
         + rf"<artifactId>{re.escape(artifact)}</artifactId>.*?"
         + r"</dependency>",
         re.DOTALL,
