@@ -1,0 +1,45 @@
+name: Build AntiCheat 4.0.0
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Restore source archive
+        shell: bash
+        run: |
+          cat .build/source-00.b64 .build/source-01.b64 .build/source-02.b64 .build/source-03.b64 .build/source-04.b64 .build/source-05.b64 .build/source-06.b64 .build/source-07.b64 .build/source-08.b64 .build/source-09.b64 .build/source-10.b64 .build/source-11.b64 .build/source-12.b64 > /tmp/source.b64
+          base64 --decode /tmp/source.b64 > AntiCheat-4.0.0-Sources.zip
+          echo "811a05ce70984aa3fc714f60c673a2550bf4434a13ff0a9c4587d763b51f868b  AntiCheat-4.0.0-Sources.zip" | sha256sum --check
+          unzip -q AntiCheat-4.0.0-Sources.zip
+
+      - name: Build and verify
+        working-directory: AntiCheat-4.0.0
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+      - name: Upload plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: AntiCheat-4.0.0
+          path: AntiCheat-4.0.0/target/AntiCheat-4.0.0.jar
+          if-no-files-found: error
+          retention-days: 30
